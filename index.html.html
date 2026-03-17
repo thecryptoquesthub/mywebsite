@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>THECRYPTOQUESTHUB</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+:root {
+  --bg:#080809; --bg2:#0d0d10; --bg3:#111115;
+  --gold:#b8975a; --gold2:#d4b07a;
+  --gold-thin:rgba(184,151,90,0.18); --gold-glow:rgba(184,151,90,0.06);
+  --line:rgba(255,255,255,0.07); --line2:rgba(255,255,255,0.04);
+  --text:#e2ddd6; --muted:#7a7a88; --muted2:#555560;
+}
+body { background:var(--bg); color:var(--text); font-family:'Outfit',sans-serif; font-weight:300; overflow-x:hidden; cursor:none; }
+
+/* CURSOR */
+.cur { position:fixed; width:8px; height:8px; background:var(--gold); border-radius:50%; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); transition:width .3s,height .3s,background .3s; }
+.cur-ring { position:fixed; width:38px; height:38px; border:1px solid rgba(184,151,90,.4); border-radius:50%; pointer-events:none; z-index:9998; transform:translate(-50%,-50%); transition:width .4s cubic-bezier(.23,1,.32,1),height .4s cubic-bezier(.23,1,.32,1); }
+.cur.big { width:50px; height:50px; background:rgba(184,151,90,.1); }
+.cur-ring.big { width:0; height:0; }
+
+/* NAV */
+nav { position:fixed; top:0; left:0; right:0; z-index:200; height:68px; display:flex; align-items:center; justify-content:space-between; padding:0 48px; background:rgba(8,8,9,0.88); backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px); border-bottom:1px solid var(--line); }
+.logo { font-family:'Cormorant Garamond',serif; font-weight:500; font-size:17px; letter-spacing:.22em; text-transform:uppercase; color:var(--text); text-decoration:none; }
+.logo em { color:var(--gold); font-style:normal; }
+.hamburger { display:flex; flex-direction:column; justify-content:center; gap:6px; width:36px; height:36px; cursor:none; padding:4px; background:none; border:none; }
+.hamburger span { display:block; height:1px; background:var(--text); transition:all .4s cubic-bezier(.23,1,.32,1); transform-origin:center; }
+.hamburger span:nth-child(1){width:28px;} .hamburger span:nth-child(2){width:20px;} .hamburger span:nth-child(3){width:24px;}
+.hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);width:28px;}
+.hamburger.open span:nth-child(2){opacity:0;transform:scaleX(0);}
+.hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);width:28px;}
+
+/* MENU OVERLAY */
+.menu-overlay { position:fixed; inset:0; z-index:150; background:rgba(8,8,9,0.98); backdrop-filter:blur(24px); display:flex; flex-direction:column; justify-content:center; padding:0 48px; opacity:0; pointer-events:none; transition:opacity .5s ease; }
+.menu-overlay.open { opacity:1; pointer-events:all; }
+.menu-links { display:flex; flex-direction:column; gap:0; }
+.menu-link { display:flex; align-items:baseline; gap:20px; padding:28px 0; border-bottom:1px solid var(--line); text-decoration:none; color:var(--text); font-family:'Cormorant Garamond',serif; font-size:clamp(42px,7vw,88px); font-weight:300; letter-spacing:-.5px; color:var(--text); opacity:0; transform:translateY(30px); transition:color .3s,transform .5s cubic-bezier(.23,1,.32,1),opacity .5s cubic-bezier(.23,1,.32,1); }
+.menu-link:first-child { border-top:1px solid var(--line); }
+.menu-overlay.open .menu-link { opacity:1; transform:translateY(0); }
+.menu-overlay.open .menu-link:nth-child(1){transition-delay:.1s;}
+.menu-overlay.open .menu-link:nth-child(2){transition-delay:.18s;}
+.menu-overlay.open .menu-link:nth-child(3){transition-delay:.26s;}
+.menu-overlay.open .menu-link:nth-child(4){transition-delay:.34s;}
+.menu-link:hover { color:var(--gold); }
+.menu-num { font-family:'Outfit',sans-serif; font-size:12px; font-weight:400; color:var(--muted); letter-spacing:.12em; }
+.menu-footer { position:absolute; bottom:48px; left:48px; right:48px; display:flex; justify-content:space-between; align-items:flex-end; border-top:1px solid var(--line); padding-top:28px; }
+.menu-footer-label { font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); }
+.menu-footer-val { font-size:14px; color:var(--gold); margin-top:4px; }
+
+/* HERO */
+#hero { position:relative; height:100vh; overflow:hidden; }
+.hero-img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center top; filter:grayscale(30%) brightness(.42); transform:scale(1.05); animation:heroZoom 14s ease forwards; }
+@keyframes heroZoom { from{transform:scale(1.05)} to{transform:scale(1)} }
+.hero-overlay { position:absolute; inset:0; background:linear-gradient(to bottom,rgba(8,8,9,.25) 0%,rgba(8,8,9,.05) 35%,rgba(8,8,9,.55) 72%,rgba(8,8,9,1) 100%); }
+.hero-content { position:absolute; bottom:100px; left:48px; right:48px; }
+.hero-tag { display:inline-flex; align-items:center; gap:10px; font-size:10px; letter-spacing:.25em; text-transform:uppercase; color:var(--gold); margin-bottom:28px; animation:fadeUp .8s ease .3s both; }
+.hero-tag-dot { width:5px; height:5px; background:var(--gold); border-radius:50%; animation:pulse 2s infinite; }
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+.hero-h1 { font-family:'Cormorant Garamond',serif; font-weight:300; font-size:clamp(52px,8vw,112px); line-height:.92; letter-spacing:-.5px; margin-bottom:36px; animation:fadeUp .8s ease .45s both; }
+.hero-h1 em { font-style:italic; color:var(--gold); }
+.hero-bottom { display:flex; align-items:flex-end; justify-content:space-between; animation:fadeUp .8s ease .6s both; }
+.hero-desc { max-width:380px; font-size:15px; line-height:1.8; color:rgba(226,221,214,.6); font-weight:300; }
+.hero-stats { display:flex; gap:48px; }
+.hero-stat-n { font-family:'Cormorant Garamond',serif; font-size:46px; font-weight:300; color:var(--text); line-height:1; }
+.hero-stat-n em { font-style:normal; color:var(--gold); font-size:.65em; vertical-align:super; }
+.hero-stat-l { font-size:10px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); margin-top:4px; }
+@keyframes fadeUp{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:translateY(0)}}
+
+/* SECTION */
+section { position:relative; }
+.sec-inner { padding:120px 48px; }
+.label { display:inline-flex; align-items:center; gap:12px; font-size:10px; letter-spacing:.25em; text-transform:uppercase; color:var(--gold); margin-bottom:20px; }
+.label::before { content:''; width:22px; height:1px; background:var(--gold); }
+.sec-title { font-family:'Cormorant Garamond',serif; font-weight:300; font-size:clamp(40px,5vw,72px); line-height:.95; letter-spacing:-.5px; margin-bottom:64px; }
+.sec-title em { font-style:italic; color:var(--gold); }
+
+/* ABOUT */
+#about { background:var(--bg); }
+.about-grid { display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center; }
+.about-img-wrap { position:relative; }
+.about-img { width:100%; height:580px; object-fit:cover; object-position:center top; filter:grayscale(20%) brightness(.7); display:block; }
+.about-img-caption { position:absolute; bottom:0; left:0; right:0; background:linear-gradient(transparent,rgba(8,8,9,.95)); padding:48px 28px 28px; }
+.about-img-caption-text { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:17px; color:rgba(226,221,214,.7); line-height:1.5; }
+.about-img-border { position:absolute; top:16px; left:16px; right:-16px; bottom:-16px; border:1px solid var(--gold-thin); z-index:-1; }
+.about-text { font-size:16px; line-height:1.9; color:rgba(226,221,214,.62); margin-bottom:20px; }
+.about-text strong { color:var(--text); font-weight:500; }
+.about-rule { height:1px; background:var(--line); margin:40px 0; }
+.about-facts { display:grid; grid-template-columns:1fr 1fr; gap:2px; }
+.fact { padding:28px 24px; border:1px solid var(--line); background:var(--bg2); transition:border-color .3s,background .3s; }
+.fact:hover { border-color:var(--gold-thin); background:var(--gold-glow); }
+.fact-n { font-family:'Cormorant Garamond',serif; font-size:44px; font-weight:300; color:var(--gold); line-height:1; }
+.fact-l { font-size:11px; letter-spacing:.15em; text-transform:uppercase; color:var(--muted); margin-top:6px; }
+
+/* SERVICES */
+#services { background:var(--bg2); border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+.svc-list { display:flex; flex-direction:column; }
+.svc-item { display:grid; grid-template-columns:56px 1fr 1fr 44px; align-items:center; gap:40px; padding:36px 0; border-bottom:1px solid var(--line2); cursor:none; position:relative; }
+.svc-item::before { content:''; position:absolute; left:-48px; right:-48px; top:0; bottom:0; background:var(--gold-glow); opacity:0; transition:opacity .4s; }
+.svc-item:first-child { border-top:1px solid var(--line2); }
+.svc-item:hover::before { opacity:1; }
+.svc-item:hover .svc-name { color:var(--gold); }
+.svc-item:hover .svc-arrow { transform:translate(4px,-4px); color:var(--gold); }
+.svc-n { font-size:11px; letter-spacing:.18em; color:var(--muted2); font-weight:400; position:relative; }
+.svc-name { font-family:'Cormorant Garamond',serif; font-size:clamp(22px,2.5vw,32px); font-weight:400; transition:color .3s; position:relative; }
+.svc-desc { font-size:14px; color:var(--muted); line-height:1.7; position:relative; }
+.svc-arrow { font-size:20px; color:var(--muted2); transition:all .3s; position:relative; justify-self:end; }
+
+/* PROJECTS */
+#projects { background:var(--bg); }
+.proj-grid { display:grid; grid-template-columns:1fr 1fr; gap:2px; }
+.proj-card { background:var(--bg2); overflow:hidden; cursor:none; position:relative; transition:background .3s; }
+.proj-card:hover { background:var(--bg3); }
+.proj-card:hover .proj-img { filter:grayscale(0%) brightness(.62); transform:scale(1.04); }
+.proj-card:hover .proj-arrow { opacity:1; transform:translate(0,0); }
+.proj-card:hover .proj-card-label { color:var(--gold); }
+.proj-img { width:100%; height:230px; object-fit:cover; object-position:center; filter:grayscale(55%) brightness(.48); transition:all .65s cubic-bezier(.23,1,.32,1); display:block; }
+.proj-card-body { padding:32px; border-top:1px solid var(--line); }
+.proj-card-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:12px; }
+.proj-card-label { font-family:'Cormorant Garamond',serif; font-size:26px; font-weight:400; transition:color .3s; }
+.proj-arrow { font-size:18px; color:var(--gold); opacity:0; transform:translate(-6px,6px); transition:all .35s ease; }
+.proj-role { font-size:11px; letter-spacing:.15em; text-transform:uppercase; color:var(--gold); margin-bottom:14px; }
+.proj-desc { font-size:13px; line-height:1.75; color:var(--muted); }
+.proj-meta { margin-top:20px; padding-top:20px; border-top:1px solid var(--line2); display:flex; justify-content:space-between; }
+.proj-meta-item { font-size:11px; color:var(--muted2); letter-spacing:.06em; }
+.proj-meta-item strong { color:var(--muted); display:block; margin-bottom:2px; font-weight:400; letter-spacing:.12em; text-transform:uppercase; font-size:10px; }
+.proj-card.wide { grid-column:1/-1; }
+.proj-card.wide .proj-img { height:300px; }
+
+/* CONTACT */
+#contact { background:var(--bg2); border-top:1px solid var(--line); }
+.contact-grid { display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center; }
+.contact-img-wrap { position:relative; }
+.contact-img { width:100%; height:520px; object-fit:cover; object-position:center; filter:grayscale(35%) brightness(.52); display:block; }
+.contact-img-overlay { position:absolute; inset:0; background:linear-gradient(135deg,rgba(184,151,90,.07),transparent); }
+.contact-tagline { font-family:'Cormorant Garamond',serif; font-style:italic; font-size:clamp(36px,4.5vw,60px); font-weight:300; line-height:1.15; margin-bottom:36px; }
+.contact-tagline em { color:var(--gold); font-style:normal; }
+.contact-body { font-size:15px; line-height:1.85; color:rgba(226,221,214,.58); margin-bottom:48px; }
+.contact-links { display:flex; flex-direction:column; gap:2px; }
+.ch-link { display:flex; align-items:center; justify-content:space-between; padding:20px 24px; background:var(--bg); border:1px solid var(--line); text-decoration:none; color:var(--text); font-size:14px; letter-spacing:.06em; transition:all .3s; cursor:none; }
+.ch-link:hover { border-color:var(--gold-thin); background:var(--gold-glow); color:var(--gold); }
+.ch-link:hover .ch-arr { transform:translate(4px,-4px); }
+.ch-left { display:flex; align-items:center; gap:16px; }
+.ch-icon { font-size:18px; }
+.ch-platform { font-size:10px; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); display:block; margin-top:2px; }
+.ch-arr { font-size:16px; color:var(--muted); transition:transform .3s; }
+
+/* FOOTER */
+footer { background:var(--bg); border-top:1px solid var(--line); padding:40px 48px; display:flex; align-items:center; justify-content:space-between; }
+.foot-logo { font-family:'Cormorant Garamond',serif; font-size:15px; letter-spacing:.2em; text-transform:uppercase; }
+.foot-logo em { color:var(--gold); font-style:normal; }
+.foot-copy { font-size:12px; color:var(--muted); letter-spacing:.08em; }
+.foot-links { display:flex; gap:28px; }
+.foot-links a { font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); text-decoration:none; transition:color .3s; }
+.foot-links a:hover { color:var(--gold); }
+
+/* REVEAL */
+.rv { opacity:0; transform:translateY(36px); transition:opacity .9s cubic-bezier(.23,1,.32,1),transform .9s cubic-bezier(.23,1,.32,1); }
+.rv.on { opacity:1; transform:translateY(0); }
+.rv.d1{transition-delay:.1s} .rv.d2{transition-delay:.2s} .rv.d3{transition-delay:.3s} .rv.d4{transition-delay:.4s}
+
+/* MOBILE */
+@media(max-width:900px){
+  nav { padding:0 24px; }
+  .hero-content { left:24px; right:24px; bottom:72px; }
+  .hero-stats { gap:24px; }
+  .sec-inner { padding:80px 24px; }
+  .about-grid,.contact-grid { grid-template-columns:1fr; gap:48px; }
+  .about-img { height:360px; }
+  .contact-img-wrap { display:none; }
+  .svc-item { grid-template-columns:40px 1fr; gap:20px; }
+  .svc-desc,.svc-arrow { display:none; }
+  .proj-grid { grid-template-columns:1fr; }
+  .proj-card.wide { grid-column:1; }
+  footer { flex-direction:column; gap:20px; text-align:center; padding:32px 24px; }
+  .foot-links { justify-content:center; }
+  .menu-overlay,.menu-footer { padding-left:24px; padding-right:24px; }
+}
+</style>
+</head>
+<body>
+
+<div class="cur" id="cur"></div>
+<div class="cur-ring" id="cur2"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">The<em>Crypto</em>QuestHub</a>
+  <button class="hamburger" id="ham" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- FULL MENU -->
+<div class="menu-overlay" id="menuOverlay">
+  <div class="menu-links">
+    <a href="#about"    class="menu-link" id="ml1"><span class="menu-num">01</span>About</a>
+    <a href="#services" class="menu-link" id="ml2"><span class="menu-num">02</span>Services</a>
+    <a href="#projects" class="menu-link" id="ml3"><span class="menu-num">03</span>Projects</a>
+    <a href="#contact"  class="menu-link" id="ml4"><span class="menu-num">04</span>Contact</a>
+  </div>
+  <div class="menu-footer">
+    <div><div class="menu-footer-label">Status</div><div class="menu-footer-val">● Available for Projects</div></div>
+    <div><div class="menu-footer-label">Telegram</div><div class="menu-footer-val">@thecryptoquesthub1</div></div>
+    <div><div class="menu-footer-label">Since</div><div class="menu-footer-val">2022</div></div>
+  </div>
+</div>
+
+<!-- HERO -->
+<section id="hero">
+  <img class="hero-img" src="https://images.unsplash.com/photo-1639762681485-074b7f938ba0?w=1800&q=80&auto=format&fit=crop" alt="Crypto market" />
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <div class="hero-tag"><div class="hero-tag-dot"></div>Web3 Growth Strategy — Available for Projects</div>
+    <h1 class="hero-h1">We scale<br><em>Web3 projects</em><br>that matter.</h1>
+    <div class="hero-bottom">
+      <p class="hero-desc">Precision marketing, strategic partnerships, and deep market intelligence — built for blockchain projects that deserve to be seen.</p>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="hero-stat-n">3<em>+</em></div><div class="hero-stat-l">Years Active</div></div>
+        <div class="hero-stat"><div class="hero-stat-n">40<em>+</em></div><div class="hero-stat-l">Projects Scaled</div></div>
+        <div class="hero-stat"><div class="hero-stat-n">3</div><div class="hero-stat-l">Continents</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="sec-inner">
+    <div class="about-grid">
+      <div class="about-img-wrap rv">
+        <img class="about-img" src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=900&q=80&auto=format&fit=crop" alt="Market analysis" />
+        <div class="about-img-caption"><div class="about-img-caption-text">"The market does not reward the best product. It rewards the best positioned one."</div></div>
+        <div class="about-img-border"></div>
+      </div>
+      <div class="rv d2">
+        <div class="label">About</div>
+        <h2 class="sec-title">The strategy<br>behind the <em>growth.</em></h2>
+        <p class="about-text">Thecryptoquesthub operates at the sharp intersection of <strong>Web3 marketing, business development, and crypto market intelligence.</strong></p>
+        <p class="about-text">With active experience across exchanges, DeFi platforms, and blockchain projects spanning China, UAE, and beyond — we understand what it takes to scale in the most competitive attention environment in the world.</p>
+        <p class="about-text">Our edge is unconventional by design. Deep roots in <strong>blockchain strategy and pharmaceutical science</strong> mean we bring analytical precision, cross-industry thinking, and strategic patience to every project we touch.</p>
+        <div class="about-rule"></div>
+        <div class="about-facts">
+          <div class="fact"><div class="fact-n">3+</div><div class="fact-l">Years in Web3</div></div>
+          <div class="fact"><div class="fact-n">40+</div><div class="fact-l">Projects Scaled</div></div>
+          <div class="fact"><div class="fact-n">3</div><div class="fact-l">Continents Active</div></div>
+          <div class="fact"><div class="fact-n">∞</div><div class="fact-l">Ambition</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="sec-inner">
+    <div class="rv"><div class="label">Services</div><h2 class="sec-title">Built for<br><em>serious</em> projects.</h2></div>
+    <div class="svc-list">
+      <div class="svc-item rv"><div class="svc-n">01</div><div class="svc-name">Web3 Marketing Strategy</div><div class="svc-desc">Precision positioning, narrative development, and go-to-market architecture for blockchain projects that want to be remembered — not just launched.</div><div class="svc-arrow">↗</div></div>
+      <div class="svc-item rv d1"><div class="svc-n">02</div><div class="svc-name">Project Scaling & Promotion</div><div class="svc-desc">Full-stack project promotion from pre-launch to sustained growth. We build the visibility infrastructure that makes your milestones land with maximum impact.</div><div class="svc-arrow">↗</div></div>
+      <div class="svc-item rv d2"><div class="svc-n">03</div><div class="svc-name">Business Development</div><div class="svc-desc">Strategic partnership identification, outreach, and conversion. Partnerships that create structural growth — not just announcements nobody remembers.</div><div class="svc-arrow">↗</div></div>
+      <div class="svc-item rv d1"><div class="svc-n">04</div><div class="svc-name">Token Launch Strategy</div><div class="svc-desc">The pre-launch window is the most critical growth period your project will ever have. We build the narrative, audience, and distribution before day one.</div><div class="svc-arrow">↗</div></div>
+      <div class="svc-item rv d2"><div class="svc-n">05</div><div class="svc-name">Crypto Market Intelligence</div><div class="svc-desc">Market-informed positioning that adapts to sentiment cycles. We read what the market is signaling and translate it into timing and strategic action.</div><div class="svc-arrow">↗</div></div>
+      <div class="svc-item rv d3"><div class="svc-n">06</div><div class="svc-name">Healthcare × Blockchain</div><div class="svc-desc">A rare specialization — bridging pharmaceutical expertise with blockchain strategy for health-tech and MedTech projects entering the decentralized space.</div><div class="svc-arrow">↗</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="sec-inner">
+    <div class="rv"><div class="label">Track Record</div><h2 class="sec-title">Projects we have <em>scaled.</em></h2></div>
+    <div class="proj-grid">
+      <div class="proj-card rv">
+        <img class="proj-img" src="https://images.unsplash.com/photo-1605792657660-596af9009e82?w=700&q=75&auto=format&fit=crop" alt="4e Exchange" />
+        <div class="proj-card-body">
+          <div class="proj-card-top"><div class="proj-card-label">4e Exchange</div><div class="proj-arrow">↗</div></div>
+          <div class="proj-role">Business Development Manager</div>
+          <div class="proj-desc">Led BD strategy for a global crypto exchange — identifying and converting high-value partnerships that opened new distribution channels across multiple markets.</div>
+          <div class="proj-meta"><div class="proj-meta-item"><strong>Location</strong>China · Remote</div><div class="proj-meta-item"><strong>Period</strong>Oct 2025 – Present</div><div class="proj-meta-item"><strong>Type</strong>Contract</div></div>
+        </div>
+      </div>
+      <div class="proj-card rv d1">
+        <img class="proj-img" src="https://images.unsplash.com/photo-1559526324-4b87b5e36e44?w=700&q=75&auto=format&fit=crop" alt="iTeller" />
+        <div class="proj-card-body">
+          <div class="proj-card-top"><div class="proj-card-label">iTeller</div><div class="proj-arrow">↗</div></div>
+          <div class="proj-role">Business Development Manager</div>
+          <div class="proj-desc">Managed BD operations for a UAE-based fintech and crypto platform — executing partnership strategies across time zones and cultural markets that convert and compound.</div>
+          <div class="proj-meta"><div class="proj-meta-item"><strong>Location</strong>Dubai, UAE</div><div class="proj-meta-item"><strong>Period</strong>Feb 2025 – Present</div><div class="proj-meta-item"><strong>Type</strong>Contract</div></div>
+        </div>
+      </div>
+      <div class="proj-card rv d2">
+        <img class="proj-img" src="https://images.unsplash.com/photo-1621761191319-c6fb62004040?w=700&q=75&auto=format&fit=crop" alt="Panda Wallet" />
+        <div class="proj-card-body">
+          <div class="proj-card-top"><div class="proj-card-label">Panda Wallet</div><div class="proj-arrow">↗</div></div>
+          <div class="proj-role">Marketing Promotions Manager</div>
+          <div class="proj-desc">Managed full promotional strategy for a crypto wallet — developing campaigns that build brand credibility and user acquisition aligned to real-time market sentiment.</div>
+          <div class="proj-meta"><div class="proj-meta-item"><strong>Location</strong>China · Remote</div><div class="proj-meta-item"><strong>Period</strong>Aug 2024 – Present</div><div class="proj-meta-item"><strong>Type</strong>Full-time</div></div>
+        </div>
+      </div>
+      <div class="proj-card rv d1">
+        <img class="proj-img" src="https://images.unsplash.com/photo-1642790106117-e829e14a795f?w=700&q=75&auto=format&fit=crop" alt="Bybit" />
+        <div class="proj-card-body">
+          <div class="proj-card-top"><div class="proj-card-label">Bybit</div><div class="proj-arrow">↗</div></div>
+          <div class="proj-role">Crypto Trader</div>
+          <div class="proj-desc">Active trading across spot and derivatives markets with a disciplined risk framework built over multiple market cycles. Market structure informs broader positioning strategy.</div>
+          <div class="proj-meta"><div class="proj-meta-item"><strong>Market</strong>Global</div><div class="proj-meta-item"><strong>Period</strong>Sep 2022 – Present</div><div class="proj-meta-item"><strong>Type</strong>Part-time</div></div>
+        </div>
+      </div>
+      <div class="proj-card wide rv d2">
+        <img class="proj-img" src="https://images.unsplash.com/photo-1518770660439-4636190af475?w=1400&q=75&auto=format&fit=crop" alt="Kai Exchange" />
+        <div class="proj-card-body">
+          <div class="proj-card-top"><div class="proj-card-label">Kai Exchange</div><div class="proj-arrow">↗</div></div>
+          <div class="proj-role">Growth & Marketing Strategist</div>
+          <div class="proj-desc">Built and managed end-to-end growth infrastructure for a crypto exchange — developing the trust, engagement, and retention systems that keep users beyond initial acquisition. Translated user sentiment into actionable positioning and marketing recommendations across key market periods.</div>
+          <div class="proj-meta"><div class="proj-meta-item"><strong>Location</strong>Global · Remote</div><div class="proj-meta-item"><strong>Period</strong>Jul 2023 – Jan 2026</div><div class="proj-meta-item"><strong>Duration</strong>2 yrs 7 mos</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="sec-inner">
+    <div class="contact-grid">
+      <div class="contact-img-wrap rv">
+        <img class="contact-img" src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=900&q=80&auto=format&fit=crop" alt="Strategy" />
+        <div class="contact-img-overlay"></div>
+      </div>
+      <div class="rv d2">
+        <div class="label">Contact</div>
+        <h2 class="contact-tagline">Your project<br>deserves to be<br><em>seen.</em></h2>
+        <p class="contact-body">If you are building something serious in Web3 and need a growth strategist who understands markets, narrative, and execution — let's have that conversation.</p>
+        <div class="contact-links">
+          <a href="https://t.me/thecryptoquesthub1" target="_blank" class="ch-link">
+            <div class="ch-left"><span class="ch-icon">✈️</span><div><div>@thecryptoquesthub1</div><span class="ch-platform">Telegram</span></div></div>
+            <span class="ch-arr">↗</span>
+          </a>
+          <a href="https://linkedin.com/in/aminu-abdulhamid" target="_blank" class="ch-link">
+            <div class="ch-left"><span class="ch-icon">💼</span><div><div>LinkedIn Profile</div><span class="ch-platform">LinkedIn</span></div></div>
+            <span class="ch-arr">↗</span>
+          </a>
+          <a href="mailto:thecryptoquesthub@gmail.com" class="ch-link">
+            <div class="ch-left"><span class="ch-icon">📩</span><div><div>thecryptoquesthub@gmail.com</div><span class="ch-platform">Email</span></div></div>
+            <span class="ch-arr">↗</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-logo">The<em>Crypto</em>QuestHub</div>
+  <div class="foot-copy">© 2026 Thecryptoquesthub. All rights reserved.</div>
+  <div class="foot-links">
+    <a href="#about">About</a>
+    <a href="#services">Services</a>
+    <a href="#projects">Projects</a>
+    <a href="#contact">Contact</a>
+  </div>
+</footer>
+
+<script>
+/* Cursor */
+const cur=document.getElementById('cur'),cur2=document.getElementById('cur2');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function loop(){rx+=(mx-rx)*.1;ry+=(my-ry)*.1;cur2.style.left=rx+'px';cur2.style.top=ry+'px';requestAnimationFrame(loop);})();
+document.querySelectorAll('a,button,.proj-card,.svc-item,.fact').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.classList.add('big');cur2.classList.add('big');});
+  el.addEventListener('mouseleave',()=>{cur.classList.remove('big');cur2.classList.remove('big');});
+});
+
+/* Hamburger */
+const ham=document.getElementById('ham'),overlay=document.getElementById('menuOverlay');
+let open=false;
+ham.addEventListener('click',()=>{
+  open=!open;
+  ham.classList.toggle('open',open);
+  overlay.classList.toggle('open',open);
+  document.body.style.overflow=open?'hidden':'';
+});
+function closeMenu(){open=false;ham.classList.remove('open');overlay.classList.remove('open');document.body.style.overflow='';}
+
+/* Smooth scroll */
+document.querySelectorAll('a[href^="#"]').forEach(a=>{
+  a.addEventListener('click',e=>{
+    const href=a.getAttribute('href');
+    if(href==='#')return;
+    e.preventDefault();
+    closeMenu();
+    setTimeout(()=>{const t=document.querySelector(href);if(t)t.scrollIntoView({behavior:'smooth'});},open?450:0);
+  });
+});
+
+/* Reveal */
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('on');});},{threshold:.1});
+document.querySelectorAll('.rv').forEach(el=>obs.observe(el));
+</script>
+</body>
+</html>
